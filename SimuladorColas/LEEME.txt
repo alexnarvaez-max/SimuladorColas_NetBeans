@@ -1,0 +1,64 @@
+QUEUELAB — SIMULADOR DE LÍNEAS DE ESPERA
+Proyecto académico Java Swing / Apache NetBeans (Ant)
+
+ABRIR EN NETBEANS
+1. Extrae todo el archivo ZIP.
+2. Abre NetBeans > File > Open Project (Archivo > Abrir proyecto).
+3. Selecciona la carpeta SimuladorColas que contiene build.xml y nbproject.
+4. Presiona F6 (Run Project). Se requiere JDK 8 o superior; recomendado JDK 17/21.
+   También puedes ejecutar dist/SimuladorColas.jar con Java o con:
+   java -jar dist/SimuladorColas.jar
+   No se requieren librerías externas, internet ni bases de datos.
+
+USO
+Selecciona un modelo, configura λ (llegadas/minuto), μ (servicios/minuto por
+servidor), c, K (capacidad total, incluyendo atención), duración y semilla.
+Presiona Iniciar. Puedes pausar, continuar, cambiar velocidad o reiniciar.
+La animación usa círculos numerados y desplazamiento suavizado: amarillo = cola,
+verde = atención, azul = salida completada, rojo = rechazo. Los servidores
+muestran el progreso del servicio; el gráfico muestra N(t) y la cola en el tiempo.
+Para mantener legible la escena, solo se dibujan las primeras 10 posiciones de cola;
+el contador, la gráfica y los reportes incluyen todos los clientes.
+La gráfica toma muestras cada 0.25 minutos simulados. La velocidad solo afecta
+la visualización; con la misma semilla y parámetros los resultados son reproducibles.
+
+CUATRO MODELOS FIFO
+M/M/1: llegadas Poisson, servicio exponencial, un servidor, capacidad ilimitada.
+M/M/c: varios servidores, una cola común, capacidad ilimitada.
+M/M/1/K: un servidor y capacidad total K; se rechazan llegadas si está lleno.
+M/M/c/K: varios servidores y capacidad total K; se rechazan llegadas si está lleno.
+Todos usan FIFO: primero en llegar, primero en comenzar atención (la salida puede
+ser diferente en modelos con servidores paralelos).
+
+PROCESO DE NACIMIENTO Y MUERTE
+Nacimiento: llegada aceptada; aumenta N en 1.
+Muerte: servicio completado; disminuye N en 1. No representa fallecimientos.
+Llegada rechazada: N no cambia.
+Tasa de nacimiento en estado n: λ si n < K; 0 si n = K.
+Tasa de muerte en estado n: min(n,c) × μ.
+Balance: N(t) = nacimientos - muertes (el sistema inicia vacío).
+ρ ofrecida = λ/(c μ). Los modelos ilimitados requieren ρ < 1 para equilibrio.
+Los indicadores mostrados son estimaciones de la corrida, no resultados exactos
+estacionarios. La ocupación real es el tiempo ocupado dividido entre c × tiempo.
+L y Lq son medias temporales. Wq y W se calculan con clientes completados.
+
+REPORTE
+En la pestaña Reporte de tiempos aparecen los tiempos de llegada, inicio, salida,
+espera, servicio y total por cliente atendido, así como los rechazos. Exportar CSV
+incluye además los pendientes y los indicadores. Abre el CSV con Excel o similar
+(UTF-8, separador coma, punto decimal). Los tiempos pendientes se dejan vacíos.
+
+SUGERENCIA DE EXPOSICIÓN PARA 4 INTEGRANTES
+1. M/M/1: λ=2.4, μ=3, 60 min.
+2. M/M/c: λ=5, μ=3, c=3, 60 min.
+3. M/M/1/K: λ=5, μ=3, K=4, 60 min.
+4. M/M/c/K: λ=8, μ=3, c=3, K=5, 60 min.
+Comparen espera, ocupación, rechazos y balance de nacimiento/muerte.
+
+ARCHIVOS
+src/colas/Main.java: interfaz, animación, gráfica, reporte y exportación.
+src/colas/Simulacion.java: motor de eventos discretos.
+src/colas/Prueba.java: pruebas automáticas de los cuatro modelos.
+build.xml y nbproject/: proyecto Ant para NetBeans.
+dist/SimuladorColas.jar: ejecutable compilado.
+Pruebas: ant test (si se dispone de Apache Ant).

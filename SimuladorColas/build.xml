@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="SimuladorColas" default="default" basedir=".">
+    <description>Proyecto Java Swing para Apache NetBeans.</description>
+    <import file="nbproject/build-impl.xml"/>
+</project>
